@@ -69,7 +69,7 @@ internal sealed class AdminMessageHandler
 
             var recent = history.Take(20).ToArray();
             var lines = recent.Select(ticket =>
-                $"#{ticket.Id} · {(ticket.ClosedAt is null ? "открыто" : "закрыто")} · {ticket.CreatedAt:dd.MM.yyyy} · {ticket.Messages.Count} сообщений");
+                $"#{ticket.Id} · {(ticket.ClosedAt is null ? "открыто" : "закрыто")} · {ticket.CreatedAt.ToLocalTime():dd.MM.yyyy} · {ticket.Messages.Count} сообщений");
             var rows = recent.Select(ticket => new[] { InlineKeyboardButton.WithCallbackData($"Открыть #{ticket.Id}", $"ticket:{ticket.Id}") }).ToList();
             rows.Add([InlineKeyboardButton.WithCallbackData("Удалить историю", $"delete:{value}")]);
             await _bot.SendMessage(_adminId, $"История пользователя {value} (последние {recent.Length} из {history.Count}):\n\n{string.Join("\n", lines)}",
@@ -97,7 +97,7 @@ internal sealed class AdminMessageHandler
         {
             var ticket = _tickets.Get(id);
             if (ticket is null) return;
-            var transcript = string.Join("\n\n", ticket.Messages.Select(m => $"{(m.FromAdmin ? "Админ" : "Пользователь")} · {m.SentAt:dd.MM HH:mm}\n{m.Text}"));
+            var transcript = string.Join("\n\n", ticket.Messages.Select(m => $"{(m.FromAdmin ? "Админ" : "Пользователь")} · {m.SentAt.ToLocalTime():dd.MM HH:mm}\n{m.Text}"));
             if (transcript.Length > 3500) transcript = "…" + transcript[^3500..];
             await _bot.SendMessage(_adminId, $"Обращение #{id}\n{transcript}",
                 replyMarkup: ticket.ClosedAt is null
